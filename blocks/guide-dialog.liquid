@@ -1,0 +1,175 @@
+{%- doc -%}
+  Link that opens a guide (size guide, brew guide) in a native dialog.
+  Content comes from the custom.guide metaobject: title, table (JSON), note.
+  Table JSON shape: { "headers": ["Cups", "Coffee", "Water"], "rows": [["1", "15 g", "250 ml"]] }
+{%- enddoc -%}
+
+{%- liquid
+  assign block_settings = block.settings
+  assign guide = closest.product.metafields.custom.guide.value
+  assign dialog_id = 'GuideDialog-' | append: block.id
+-%}
+
+{%- if guide != blank -%}
+  <div
+    class="guide-dialog spacing-style"
+    style="{% render 'spacing-style', settings: block_settings %}"
+    {{ block.shopify_attributes }}
+  >
+    <button
+      type="button"
+      class="guide-dialog__open link"
+      aria-haspopup="dialog"
+      aria-controls="{{ dialog_id }}"
+      onclick="document.getElementById('{{ dialog_id }}').showModal()"
+    >
+      {{ block_settings.link_label | default: guide.title | escape }}
+    </button>
+
+    <dialog id="{{ dialog_id }}" class="guide-dialog__panel color-{{ settings.popover_color_scheme | default: 'scheme-1' }}" aria-labelledby="{{ dialog_id }}-title">
+      <div class="guide-dialog__head">
+        <h2 id="{{ dialog_id }}-title" class="h4">{{ guide.title | escape }}</h2>
+        <button type="button" class="guide-dialog__close" aria-label="Close" onclick="this.closest('dialog').close()">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+
+      {%- assign table = guide.table.value -%}
+      {%- if table.headers != blank -%}
+        <div class="guide-dialog__scroll">
+          <table class="guide-dialog__table">
+            <thead>
+              <tr>
+                {%- for h in table.headers -%}
+                  <th scope="col">{{ h | escape }}</th>
+                {%- endfor -%}
+              </tr>
+            </thead>
+            <tbody>
+              {%- for row in table.rows -%}
+                <tr>
+                  {%- for cell in row -%}
+                    <td>{{ cell | escape }}</td>
+                  {%- endfor -%}
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+        </div>
+      {%- endif -%}
+
+      {%- if guide.note != blank -%}
+        <p class="guide-dialog__note">{{ guide.note | escape }}</p>
+      {%- endif -%}
+    </dialog>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .guide-dialog__open {
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+  }
+
+  .guide-dialog__panel {
+    width: min(640px, calc(100vw - 32px));
+    border: 0;
+    border-radius: 8px;
+    padding: 24px;
+  }
+
+  .guide-dialog__panel::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  .guide-dialog__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .guide-dialog__head h2 {
+    margin: 0;
+  }
+
+  .guide-dialog__close {
+    background: none;
+    border: 0;
+    padding: 8px;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .guide-dialog__scroll {
+    overflow-x: auto;
+  }
+
+  .guide-dialog__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .guide-dialog__table th,
+  .guide-dialog__table td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10));
+  }
+
+  .guide-dialog__note {
+    margin: 16px 0 0;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Guide dialog",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Reads the product metafield custom.guide (metaobject). Hidden when empty."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "info": "Leave empty to use the guide title"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Guide dialog"
+    }
+  ]
+}
+{% endschema %}
