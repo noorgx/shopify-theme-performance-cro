@@ -1,0 +1,2 @@
+# Upstream Horizon files keep their own warnings; CI fails on errors only.
+extends: theme-check:recommended
