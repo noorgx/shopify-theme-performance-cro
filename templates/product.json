@@ -240,6 +240,30 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
+            },
+            "trust_badges_cro": {
+              "type": "trust-badges",
+              "settings": {}
+            },
+            "bundle_offer_cro": {
+              "type": "bundle-offer",
+              "settings": {
+                "padding-block-start": 8
+              }
+            },
+            "coffee_profile_cro": {
+              "type": "coffee-profile",
+              "settings": {}
+            },
+            "guide_dialog_cro": {
+              "type": "guide-dialog",
+              "settings": {
+                "link_label": "Brew guide"
+              }
+            },
+            "product_faq_cro": {
+              "type": "product-faq",
+              "settings": {}
             }
           },
           "block_order": [
@@ -247,7 +271,12 @@
             "divider_VJhene",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
-            "text_aEtTtq"
+            "trust_badges_cro",
+            "bundle_offer_cro",
+            "text_aEtTtq",
+            "coffee_profile_cro",
+            "guide_dialog_cro",
+            "product_faq_cro"
           ]
         },
         "disclosures": {

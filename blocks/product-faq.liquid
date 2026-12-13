@@ -1,0 +1,134 @@
+{%- doc -%}
+  Product FAQ from custom.faqs (list of faq metaobjects: question, answer).
+  Uses native details/summary. Outputs FAQPage JSON-LD for the same items.
+{%- enddoc -%}
+
+{%- liquid
+  assign block_settings = block.settings
+  assign faqs = closest.product.metafields.custom.faqs.value
+-%}
+
+{%- if faqs != blank -%}
+  <div
+    class="product-faq spacing-style"
+    style="{% render 'spacing-style', settings: block_settings %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block_settings.heading != blank -%}
+      <p class="product-faq__heading h5">{{ block_settings.heading | escape }}</p>
+    {%- endif -%}
+
+    {%- for faq in faqs limit: 10 -%}
+      <details class="product-faq__item">
+        <summary class="product-faq__q">{{ faq.question | escape }}</summary>
+        <div class="product-faq__a rte">{{ faq.answer | metafield_tag }}</div>
+      </details>
+    {%- endfor -%}
+  </div>
+
+  {%- if block_settings.output_schema -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {%- for faq in faqs limit: 10 -%}
+            {
+              "@type": "Question",
+              "name": {{ faq.question.value | json }},
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": {{ faq.answer | metafield_text | json }}
+              }
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      }
+    </script>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .product-faq__heading {
+    margin: 0 0 8px;
+  }
+
+  .product-faq__item {
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10));
+  }
+
+  .product-faq__q {
+    cursor: pointer;
+    padding: 12px 0;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .product-faq__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-faq__q::after {
+    content: '+';
+  }
+
+  .product-faq__item[open] .product-faq__q::after {
+    content: '\2212';
+  }
+
+  .product-faq__a {
+    padding-bottom: 12px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product FAQ",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Reads the product metafield custom.faqs (list of faq metaobjects). Hidden when empty."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Questions"
+    },
+    {
+      "type": "checkbox",
+      "id": "output_schema",
+      "label": "Output FAQPage structured data",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product FAQ"
+    }
+  ]
+}
+{% endschema %}

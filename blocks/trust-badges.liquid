@@ -1,0 +1,143 @@
+{%- doc -%}
+  Up to three short trust lines with inline icons (shipping, returns, secure checkout).
+{%- enddoc -%}
+
+{%- assign block_settings = block.settings -%}
+
+<ul
+  class="trust-badges spacing-style"
+  style="{% render 'spacing-style', settings: block_settings %}"
+  {{ block.shopify_attributes }}
+>
+  {%- for i in (1..3) -%}
+    {%- capture text_key -%}text_{{ i }}{%- endcapture -%}
+    {%- capture icon_key -%}icon_{{ i }}{%- endcapture -%}
+    {%- assign text = block_settings[text_key] -%}
+    {%- assign icon = block_settings[icon_key] -%}
+    {%- if text != blank -%}
+      <li class="trust-badges__item">
+        <svg class="trust-badges__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          {%- case icon -%}
+            {%- when 'truck' -%}
+              <path d="M3 6h11v9H3zM14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+            {%- when 'return' -%}
+              <path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>
+            {%- when 'lock' -%}
+              <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>
+            {%- else -%}
+              <path d="M5 12l4 4 10-10"/>
+          {%- endcase -%}
+        </svg>
+        <span>{{ text | escape }}</span>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+</ul>
+
+{% stylesheet %}
+  .trust-badges {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .trust-badges__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .trust-badges__icon {
+    flex: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trust badges",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon_1",
+      "label": "Icon 1",
+      "options": [
+        { "value": "truck", "label": "Truck" },
+        { "value": "return", "label": "Return" },
+        { "value": "lock", "label": "Lock" },
+        { "value": "check", "label": "Check" }
+      ],
+      "default": "truck"
+    },
+    {
+      "type": "text",
+      "id": "text_1",
+      "label": "Text 1",
+      "default": "Free shipping over $50"
+    },
+    {
+      "type": "select",
+      "id": "icon_2",
+      "label": "Icon 2",
+      "options": [
+        { "value": "truck", "label": "Truck" },
+        { "value": "return", "label": "Return" },
+        { "value": "lock", "label": "Lock" },
+        { "value": "check", "label": "Check" }
+      ],
+      "default": "return"
+    },
+    {
+      "type": "text",
+      "id": "text_2",
+      "label": "Text 2",
+      "default": "30-day returns"
+    },
+    {
+      "type": "select",
+      "id": "icon_3",
+      "label": "Icon 3",
+      "options": [
+        { "value": "truck", "label": "Truck" },
+        { "value": "return", "label": "Return" },
+        { "value": "lock", "label": "Lock" },
+        { "value": "check", "label": "Check" }
+      ],
+      "default": "lock"
+    },
+    {
+      "type": "text",
+      "id": "text_3",
+      "label": "Text 3",
+      "default": "Secure checkout"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust badges"
+    }
+  ]
+}
+{% endschema %}

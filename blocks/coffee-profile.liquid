@@ -1,0 +1,160 @@
+{%- doc -%}
+  Spec table for a coffee product, read from the custom.coffee_profile metaobject.
+  Renders nothing when the product has no profile.
+{%- enddoc -%}
+
+{%- liquid
+  assign block_settings = block.settings
+  assign profile = closest.product.metafields.custom.coffee_profile.value
+-%}
+
+{%- if profile != blank -%}
+  <div
+    class="coffee-profile spacing-style"
+    style="{% render 'spacing-style', settings: block_settings %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block_settings.heading != blank -%}
+      <p class="coffee-profile__heading h5">{{ block_settings.heading | escape }}</p>
+    {%- endif -%}
+
+    <dl class="coffee-profile__list">
+      {%- if profile.origin != blank -%}
+        <div class="coffee-profile__row">
+          <dt>Origin</dt>
+          <dd>{{ profile.origin | escape }}</dd>
+        </div>
+      {%- endif -%}
+      {%- if profile.process != blank -%}
+        <div class="coffee-profile__row">
+          <dt>Process</dt>
+          <dd>{{ profile.process | escape }}</dd>
+        </div>
+      {%- endif -%}
+      {%- if profile.altitude_m != blank -%}
+        <div class="coffee-profile__row">
+          <dt>Altitude</dt>
+          <dd>{{ profile.altitude_m }} m</dd>
+        </div>
+      {%- endif -%}
+      {%- if profile.roast_level != blank -%}
+        {%- assign roast = profile.roast_level.value | at_most: 5 | at_least: 1 -%}
+        <div class="coffee-profile__row">
+          <dt>Roast</dt>
+          <dd>
+            <span class="coffee-profile__meter" role="img" aria-label="Roast level {{ roast }} of 5">
+              {%- for i in (1..5) -%}
+                <span class="coffee-profile__dot{% if i <= roast %} is-on{% endif %}"></span>
+              {%- endfor -%}
+            </span>
+          </dd>
+        </div>
+      {%- endif -%}
+      {%- if profile.tasting_notes != blank -%}
+        <div class="coffee-profile__row">
+          <dt>Notes</dt>
+          <dd>{{ profile.tasting_notes.value | join: ', ' | escape }}</dd>
+        </div>
+      {%- endif -%}
+      {%- if profile.brew_methods != blank -%}
+        <div class="coffee-profile__row">
+          <dt>Brew</dt>
+          <dd>{{ profile.brew_methods.value | join: ', ' | escape }}</dd>
+        </div>
+      {%- endif -%}
+    </dl>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .coffee-profile__heading {
+    margin: 0 0 8px;
+  }
+
+  .coffee-profile__list {
+    margin: 0;
+    display: grid;
+    border-top: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10));
+  }
+
+  .coffee-profile__row {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10));
+  }
+
+  .coffee-profile__row dt {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  }
+
+  .coffee-profile__row dd {
+    margin: 0;
+  }
+
+  .coffee-profile__meter {
+    display: inline-flex;
+    gap: 4px;
+    vertical-align: middle;
+  }
+
+  .coffee-profile__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+  }
+
+  .coffee-profile__dot.is-on {
+    background: currentColor;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Coffee profile",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Reads the product metafield custom.coffee_profile (metaobject). Hidden when empty."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Coffee profile"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Coffee profile"
+    }
+  ]
+}
+{% endschema %}
