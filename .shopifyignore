@@ -1,0 +1,7 @@
+.github/**
+analytics/**
+docs/**
+scripts/**
+README.md
+.theme-check.yml
+.gitattributes
