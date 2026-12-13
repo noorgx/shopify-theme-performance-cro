@@ -1,0 +1,22 @@
+name: Theme Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  theme-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @shopify/cli@latest
+      - name: Theme Check (fail on errors)
+        run: shopify theme check --fail-level error
+      - name: JS syntax
+        run: |
+          node --check assets/bundle-offer.js
+          node --check scripts/setup-store.mjs
