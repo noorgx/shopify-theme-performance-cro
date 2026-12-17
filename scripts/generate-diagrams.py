@@ -1,4 +1,6 @@
-"""Generate docs/diagrams/architecture.drawio (4 pages) for the S2 theme repo."""
+"""Generate docs/diagrams/architecture.drawio (9 pages) for the S2 theme repo.
+Export: draw.io -x -f png -p <page, from 1> -o docs/diagrams/<n>.png docs/diagrams/architecture.drawio
+"""
 import sys
 from xml.sax.saxutils import escape
 
@@ -20,7 +22,7 @@ class Page:
 
     def id(self):
         self.n += 1
-        return f"{self.name[:3].lower()}{self.n}"
+        return f"p{self.name.split()[0]}_{self.n}"
 
     def add(self, style, value="", x=0, y=0, w=120, h=60, parent="1", edge=False, src=None, tgt=None, points=None):
         cid = self.id()
@@ -73,14 +75,14 @@ class Page:
 
     def xml(self):
         body = '<mxCell id="0"/><mxCell id="1" parent="0"/>' + "".join(self.cells)
-        return (f'<diagram id="{self.name[:3].lower()}" name="{escape(self.name)}">'
+        return (f'<diagram id="page{self.name.split()[0]}" name="{escape(self.name)}">'
                 f'<mxGraphModel dx="{self.w}" dy="{self.h}" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" '
                 f'arrows="1" fold="1" page="1" pageScale="1" pageWidth="{self.w}" pageHeight="{self.h}" math="0" shadow="0">'
                 f"<root>{body}</root></mxGraphModel></diagram>")
 
 
 # ---------- Page 1: deployment and data flow ----------
-p1 = Page("1 Deployment and data flow", 1500, 820)
+p1 = Page("3 Deployment", 1500, 820)
 p1.text("Deployment and data flow", 40, 20, 600, 30, 18, True)
 
 dev = p1.icon("laptop", "Developer", 60, 140, GREY)
@@ -121,7 +123,7 @@ p1.arrow(pixel, ga4, "gtag", GOOG, points=[(1150, 628)])
 p1.legend(60, 560)
 
 # ---------- Page 2: product page block structure ----------
-p2 = Page("2 Product page blocks", 1300, 760)
+p2 = Page("7 Modules: product page blocks", 1300, 760)
 p2.text("Product page: section and theme blocks", 40, 20, 600, 30, 18, True)
 sec = p2.box("section: product-information", 480, 80, 300, 44, SHOP, "#E3F1EC", True)
 gal = p2.box("_product-media-gallery (static)", 140, 180, 260, 40, SHOP)
@@ -142,7 +144,7 @@ p2.text("Order = block_order in templates/product.json. Custom blocks hide when 
 p2.legend(140, 330)
 
 # ---------- Page 3: data model ----------
-p3 = Page("3 Data model", 1300, 760)
+p3 = Page("8 Data model", 1300, 760)
 p3.text("Data model: product metafields and metaobjects", 40, 20, 700, 30, 18, True)
 
 
@@ -182,7 +184,7 @@ p3.add("edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#6B7280;strokeWidth=1.5
 p3.text("Definitions created by scripts/setup-store.mjs. Storefront access: PUBLIC_READ.", 80, 640, 700, 30, 12)
 
 # ---------- Page 4: bundle add-to-cart sequence ----------
-p4 = Page("4 Bundle add-to-cart sequence", 1400, 900)
+p4 = Page("5 Bundle add-to-cart sequence", 1400, 900)
 p4.text("Sequence: add bundle to cart (with failure path)", 40, 20, 700, 30, 18, True)
 names = [("Shopper", GREY), ("bundle-offer element", CUSTOM), ("Horizon event bus", SHOP),
          ("Cart AJAX API", SHOP), ("Cart drawer", SHOP)]
@@ -228,6 +230,121 @@ m(p4, 1, 2, 620, "7b. CartErrorEvent + resolve (didError: true)")
 m(p4, 1, 0, 660, "8b. inline error, role=alert, button re-enabled", ret)
 p4.add(f"line;strokeWidth=1;dashed=1;html=1;strokeColor={GREY};", "", 120, 545, 1140, 10)
 
-xml = '<mxfile host="drawio" type="device">' + "".join(p.xml() for p in (p1, p2, p3, p4)) + "</mxfile>"
+
+C4P = "shape=mxgraph.c4.person2;whiteSpace=wrap;html=1;align=center;metaEdit=1;points=[[0.5,0,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0]];resizable=0;fontSize=11;fontColor=#FFFFFF;strokeColor=none;"
+
+
+def c4(page, kind, name, desc, x, y, color, w=220, h=110):
+    return page.box(f"<b>{name}</b><br><font style='font-size:10px'>[{kind}]</font><br><br>{desc}", x, y, w, h, color,
+                    "#FFFFFF")
+
+
+def person(page, name, desc, x, y, color=GREY):
+    return page.add(C4P + f"fillColor={color};", f"<b>{name}</b><br><font style='font-size:10px'>{desc}</font>", x, y,
+                    200, 180)
+
+
+# ---------- Page 1: system context ----------
+c1 = Page("1 System context", 1300, 760)
+c1.text("System context (C4 level 1)", 40, 20, 600, 30, 18, True)
+shopper1 = person(c1, "Shopper", "browses, compares, buys", 80, 120)
+merch1 = person(c1, "Merchant / developer", "edits content, ships theme", 80, 440, CUSTOM)
+store1 = c1.box("<b>Coffee store theme</b><br>[Software system]<br><br>Horizon theme + custom blocks, structured data, bundle, A/B variant",
+                480, 280, 300, 140, CUSTOM, "#FFF4E6", False)
+shop1 = c1.box("<b>Shopify</b><br>[External system]<br>hosting, Liquid render, cart, checkout, Rollouts", 900, 110, 260, 110, SHOP)
+gh1 = c1.box("<b>GitHub</b><br>[External system]<br>repo, Actions: Theme Check, Lighthouse CI", 900, 300, 260, 110, GH)
+ga1 = c1.box("<b>Google Analytics 4</b><br>[External system]<br>view_item to purchase funnel", 900, 490, 260, 110, GOOG)
+c1.arrow(shopper1, store1, "views pages, adds bundle", GREY, points=[(400, 320)])
+c1.arrow(merch1, store1, "pushes code, fills metaobjects", CUSTOM)
+c1.arrow(store1, shop1, "runs on", SHOP, points=[(830, 300), (830, 165)])
+c1.arrow(store1, gh1, "lives in", GH)
+c1.arrow(store1, ga1, "sends events", GOOG, points=[(830, 400), (830, 545)])
+
+# ---------- Page 2: containers ----------
+c2 = Page("2 Containers", 1400, 820)
+c2.text("Containers (C4 level 2)", 40, 20, 600, 30, 18, True)
+shopper2 = person(c2, "Shopper", "mobile first", 60, 300)
+c2.group("Shopify store", 320, 70, 720, 660, SHOP)
+liquid = c4(c2, "Liquid templates", "Theme sections + blocks", "Horizon base, 5 custom blocks, JSON-LD snippets", 360, 120, CUSTOM)
+js = c4(c2, "Web Component, 6 KB", "bundle-offer.js", "live total, one-call add, Horizon cart events", 360, 300, CUSTOM)
+pixel2 = c4(c2, "Custom pixel", "GA4 pixel", "Customer events sandbox, off main thread", 760, 480, CUSTOM)
+meta = c4(c2, "Shopify data", "Metaobjects + metafields", "coffee_profile, guide, faq, bundle_products", 760, 120, SHOP)
+cart = c4(c2, "Shopify API", "Cart AJAX API", "/cart/add.js, /cart.json, section rendering", 760, 300, SHOP)
+roll2 = c4(c2, "Shopify feature", "Rollouts", "Theme A vs Theme B, 50/50", 360, 480, SHOP)
+setup2 = c4(c2, "Node script", "setup-store.mjs", "creates definitions via Admin GraphQL, idempotent", 1100, 120, CUSTOM, 240)
+ci2 = c4(c2, "GitHub Actions", "CI", "Theme Check, Lighthouse CI budget", 1100, 300, GH, 240)
+ga2 = c4(c2, "SaaS", "GA4", "funnel reports", 1100, 480, GOOG, 240)
+c2.arrow(shopper2, liquid, "HTTPS", GREY, points=[(160, 175)])
+c2.arrow(liquid, meta, "reads", SHOP, dashed=True)
+c2.arrow(js, cart, "fetch", SHOP)
+c2.arrow(pixel2, ga2, "gtag", GOOG)
+c2.arrow(setup2, meta, "Admin GraphQL", CUSTOM)
+c2.arrow(roll2, liquid, "picks theme", SHOP, points=[(340, 535), (340, 200)])
+c2.legend(60, 600)
+
+# ---------- Page 4: data flow ----------
+d4 = Page("4 Data flow: content and analytics", 1500, 700)
+d4.text("Data flow: content in, events out", 40, 20, 700, 30, 18, True)
+steps = [("Merchant fills<br>metaobjects", CUSTOM), ("Metafields on<br>product", SHOP), ("Liquid blocks<br>render HTML + JSON-LD", CUSTOM),
+         ("CDN to shopper", SHOP), ("Shopper events:<br>view, add, checkout", GREY), ("Custom pixel<br>(sandbox)", CUSTOM),
+         ("GA4 funnel<br>view_item to purchase", GOOG)]
+prev = None
+for i, (label, color) in enumerate(steps):
+    x = 40 + i * 205
+    b = d4.box(label, x, 200, 170, 80, color, "#FFF4E6" if color == CUSTOM else "#FFFFFF")
+    if prev:
+        d4.arrow(prev, b, "", color)
+    prev = b
+d4.text("Empty metafield: block renders nothing (no broken layout).", 40, 330, 700, 24, 12)
+d4.text("Per-variant results come from Rollouts; the pixel sends no theme id.", 40, 360, 700, 24, 12)
+d4.text("Pixel sends product, price, quantity and order id only: no customer contact data.", 40, 390, 700, 24, 12)
+d4.legend(40, 450)
+
+# ---------- Page 6: use cases ----------
+u6 = Page("6 Use cases", 1300, 800)
+u6.text("Use cases", 40, 20, 600, 30, 18, True)
+actor = "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;"
+sh6 = u6.add(actor, "Shopper", 80, 345, 40, 80)
+me6 = u6.add(actor, "Merchant", 1160, 345, 40, 80)
+u6.group("Coffee store theme", 260, 70, 780, 660, CUSTOM)
+uc = "ellipse;whiteSpace=wrap;html=1;fontSize=12;strokeColor=%s;fillColor=#FFFFFF;"
+cases_s = ["Read coffee profile", "Open brew / size guide", "Read FAQ", "Add bundle in one click", "See bundle error, retry"]
+cases_m = ["Fill product metaobjects", "Run store setup script", "Start A/B test (Rollouts)", "Compare variants (Rollouts report)", "Ship theme via PR"]
+for i, t in enumerate(cases_s):
+    e = u6.add(uc % CUSTOM, t, 300 + (2 - abs(i - 2)) * 60, 110 + i * 120, 220, 70)
+    u6.add("endArrow=none;html=1;strokeColor=#6B7280;strokeWidth=1.5;", "", edge=True, src=sh6, tgt=e)
+for i, t in enumerate(cases_m):
+    e = u6.add(uc % SHOP, t, 780 - (2 - abs(i - 2)) * 60, 110 + i * 120, 220, 70)
+    u6.add("endArrow=none;html=1;strokeColor=#6B7280;strokeWidth=1.5;", "", edge=True, src=me6, tgt=e)
+
+# ---------- Page 9: state machines ----------
+s9 = Page("9 State machines", 1400, 820)
+s9.text("State machines: bundle button and A/B test", 40, 20, 700, 30, 18, True)
+st = "rounded=1;arcSize=40;whiteSpace=wrap;html=1;fontSize=12;strokeColor=%s;fillColor=#FFFFFF;"
+start = "ellipse;html=1;fillColor=#111827;strokeColor=none;"
+s9.text("Bundle add button", 40, 100, 160, 24, 14, True)
+i0 = s9.add(start, "", 60, 168, 24, 24)
+idle = s9.add(st % CUSTOM, "Idle<br>total shown", 140, 150, 150, 60)
+load = s9.add(st % CUSTOM, "Adding<br>button disabled", 380, 150, 150, 60)
+ok = s9.add(st % SHOP, "Added<br>drawer open", 640, 100, 150, 60)
+err = s9.add(st % "#B91C1C", "Error<br>role=alert", 640, 220, 150, 60)
+s9.arrow(i0, idle)
+s9.arrow(idle, load, "click")
+s9.arrow(load, ok, "200 OK")
+s9.arrow(load, err, "422 / network")
+s9.arrow(err, idle, "button re-enabled", points=[(715, 320), (215, 320)])
+s9.arrow(ok, idle, "variant change", points=[(715, 75), (215, 75)])
+s9.text("A/B test (Shopify Rollouts)", 40, 360, 300, 24, 14, True)
+a0 = s9.add(start, "", 60, 430, 24, 24)
+draft = s9.add(st % SHOP, "Draft<br>Theme B ready", 140, 410, 150, 60)
+run = s9.add(st % SHOP, "Running<br>50/50 split", 380, 410, 150, 60)
+win = s9.add(st % SHOP, "Winner published", 640, 360, 170, 60)
+stop = s9.add(st % GREY, "Stopped<br>Theme A kept", 640, 480, 170, 60)
+s9.arrow(a0, draft)
+s9.arrow(draft, run, "start")
+s9.arrow(run, win, "planned sample reached:<br>add-to-cart up, guard held", points=[(455, 390)])
+s9.arrow(run, stop, "no lift, or checkout<br>conversion drops", points=[(455, 510)])
+
+xml = '<mxfile host="drawio" type="device">' + "".join(p.xml() for p in (c1, c2, p1, d4, p4, u6, p2, p3, s9)) + "</mxfile>"
 open(OUT, "w", encoding="utf-8").write(xml)
 print("wrote", OUT)
